@@ -230,103 +230,214 @@ type HeaderProps = {
 
 function Header({ page, menuOpen, setMenuOpen, navigate }: HeaderProps) {
   const links = [
+    { label: 'Home', path: '/' },
     { label: 'About', path: '/about' },
     { label: 'Land Services', path: '/land-services' },
     { label: 'Fencing & Gates', path: '/fencing-gates' },
-    { label: 'Forestry + Gallery', path: '/forestry-gallery' },
+    { label: 'Forestry', path: '/forestry-gallery' },
     { label: 'Contact', path: '/contact' },
   ];
 
   return (
-    <header className={`site-header ${menuOpen ? 'menu-open' : ''}`}>
-      <button className="brand" type="button" onClick={() => navigate('/')} aria-label="StevenConstruction home">
-        <span className="brand-symbol"><img src="/stevens-constructions-logo.jpeg" alt="" /></span>
-        <span className="brand-text"><strong>STEVEN</strong><small>CONSTRUCTIONS</small></span>
-      </button>
-      <nav className="desktop-nav" aria-label="Main navigation">
-        {links.map((link) => (
-          <button className={page === getPageFromPath(link.path) ? 'active' : ''} key={link.path} type="button" onClick={() => navigate(link.path)}>{link.label}</button>
-        ))}
-      </nav>
-      <button className="header-cta" type="button" onClick={() => navigate('/contact')}>Get an Estimate <ArrowUpRight size={15} /></button>
-      <button className="menu-toggle" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
-        {menuOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
+    <header className="site-header">
+      <div className="header-top">
+        <span><MapPin size={11} /> Joshua, Texas</span>
+        <a href="mailto:fencingbystevens@gmail.com"><Mail size={11} /> fencingbystevens@gmail.com</a>
+        <a href="tel:+18176820520"><Phone size={11} /> 817-682-0520</a>
+      </div>
+      <div className="header-main">
+        <Brand navigate={navigate} />
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {links.map((link) => (
+            <button className={page === getPageFromPath(link.path) ? 'active' : ''} key={link.path} type="button" onClick={() => navigate(link.path)}>{link.label}</button>
+          ))}
+        </nav>
+        <PillButton className="header-cta" onClick={() => navigate('/contact')}>Get an Estimate</PillButton>
+        <button className="menu-toggle" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
       {menuOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
           {links.map((link) => <button key={link.path} type="button" onClick={() => navigate(link.path)}>{link.label}<ArrowRight size={15} /></button>)}
-          <button className="mobile-estimate" type="button" onClick={() => navigate('/contact')}>Request an estimate <ArrowUpRight size={16} /></button>
+          <PillButton onClick={() => navigate('/contact')}>Request an estimate</PillButton>
         </nav>
       )}
     </header>
   );
 }
 
+function Brand({ navigate }: { navigate: (path: string) => void }) {
+  return (
+    <button className="brand" type="button" onClick={() => navigate('/')} aria-label="StevenConstruction home">
+      <span className="brand-symbol"><img src="/stevens-constructions-logo.jpeg" alt="" /></span>
+      <span className="brand-text"><strong>STEVENS</strong><small>CONSTRUCTIONS</small></span>
+    </button>
+  );
+}
+
+function PillButton({ children, onClick, className = '' }: { children: ReactNode; onClick: () => void; className?: string }) {
+  return <button className={`button ${className}`} type="button" onClick={onClick}>{children}<span className="button-dot"><ArrowUpRight size={13} /></span></button>;
+}
+
 function PageIntro({ eyebrow, title, copy, image }: { eyebrow: string; title: ReactNode; copy: string; image: string }) {
   return (
-    <section className="page-intro section-shell">
-      <div className="page-intro-image" style={{ backgroundImage: `linear-gradient(90deg, rgba(10, 22, 35, .86), rgba(10, 22, 35, .2)), url(${image})` }}>
-        <div className="page-intro-content">
-          <span className="eyebrow eyebrow-light">{eyebrow}</span>
-          <h1>{title}</h1>
-          <p>{copy}</p>
-        </div>
+    <section className="page-intro" style={{ backgroundImage: `linear-gradient(90deg, rgba(8, 24, 46, .85), rgba(8, 24, 46, .2)), url(${image})` }}>
+      <span className="hero-watermark" aria-hidden="true">stevens</span>
+      <div className="page-intro-content section-shell">
+        <span className="eyebrow eyebrow-light">{eyebrow}</span>
+        <h1>{title}</h1>
+        <p>{copy}</p>
       </div>
     </section>
   );
 }
 
 function HomePage({ navigate }: { navigate: (path: string) => void }) {
+  const pathFor = (id: string) => id === 'fencing' || id === 'gates' ? '/fencing-gates' : id === 'forestry' ? '/forestry-gallery' : '/land-services';
+  const quoteList = [
+    { title: 'Land Clearing', copy: 'Brush, vegetation and overgrowth' },
+    { title: 'Excavation', copy: 'Ground work and site preparation' },
+    { title: 'Grading', copy: 'Leveling for usable surfaces' },
+    { title: 'Site Preparation', copy: 'Ready land for what comes next' },
+    { title: 'Fencing', copy: 'Boundaries and privacy' },
+    { title: 'Gates', copy: 'Driveway and access gates' },
+    { title: 'Forestry Service', copy: 'Wooded property maintenance' },
+    { title: 'Brush Management', copy: 'Open up overgrown areas' },
+  ];
+  const work = [
+    { tag: 'Land Services', title: 'Land Clearing', image: '/land-clearing.jpg' },
+    { tag: 'Land Services', title: 'Grading', image: '/grading.jpg' },
+    { tag: 'Forestry', title: 'Brush Management', image: '/forestry.jpg' },
+    { tag: 'Fencing & Gates', title: 'Fencing', image: '/fencing.jpg' },
+  ];
+  const promises = [
+    { icon: Phone, title: 'Direct contact', copy: 'Call, email or send the estimate form and start with the basics of your project.' },
+    { icon: Layers3, title: 'One place for the work', copy: 'Clearing, excavation, grading, fencing, gates and forestry can be discussed together.' },
+    { icon: MapPin, title: 'Local to Joshua', copy: 'Based in Joshua, Texas and serving surrounding communities.' },
+  ];
+
   return (
     <>
-      <section className="hero section-shell">
-        <div className="hero-image">
-          <div className="hero-grid" />
-          <div className="hero-copy">
-            <span className="eyebrow eyebrow-light">Joshua, Texas · Since 2026</span>
-            <h1>Prepare the<br /><em>groundwork.</em></h1>
-            <p>Land services that turn overgrown, uneven, and underused property into something ready for what is next.</p>
-            <div className="hero-actions">
-              <button className="button button-gold" type="button" onClick={() => navigate('/contact')}>Request an estimate <ArrowUpRight size={16} /></button>
-              <a className="text-link light-link" href="tel:+18176820520">Call 817-682-0520 <ArrowRight size={15} /></a>
+      <section className="hero" style={{ backgroundImage: "linear-gradient(90deg, rgba(8, 24, 46, .78), rgba(8, 24, 46, .12)), url('/grading.jpg')" }}>
+        <span className="hero-watermark" aria-hidden="true">ground</span>
+        <div className="hero-inner section-shell">
+          <p className="hero-note">Land services that turn overgrown, uneven and underused property into something ready for what is next.</p>
+          <div className="hero-bottom">
+            <div>
+              <h1>Prepare the<br />Groundwork for<br />Every Property</h1>
+              <PillButton className="button-gold" onClick={() => navigate('/contact')}>Request an estimate</PillButton>
+            </div>
+            <div className="hero-cards">
+              {[services[0], services[3]].map((service) => (
+                <button className="hero-card" type="button" key={service.id} onClick={() => navigate(pathFor(service.id))}>
+                  <img src={service.image} alt="" />
+                  <strong>{service.title}</strong>
+                  <span className="round-arrow"><ArrowUpRight size={14} /></span>
+                </button>
+              ))}
             </div>
           </div>
-          <div className="hero-side-label"><span>Steven</span><span>Construction</span></div>
-          <div className="hero-scroll"><span>Scroll to explore</span><ArrowDown size={16} /></div>
         </div>
-        <button className="hero-down" type="button" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })} aria-label="Explore services"><ArrowDown size={20} /></button>
       </section>
 
-      <section className="intro section-shell content-section">
-        <div className="intro-heading"><span className="section-number">01 / 06</span><h2>More room<br />for <em>what matters.</em></h2></div>
-        <div className="intro-copy"><p className="lead">From land clearing and excavation to fencing, gates, and forestry services, StevenConstruction brings practical property work together under one roof.</p><button className="text-link" type="button" onClick={() => navigate('/about')}>Discover our approach <ArrowUpRight size={15} /></button></div>
+      <div className="service-strip section-shell">
+        {services.map(({ id, shortTitle, icon: Icon }) => (
+          <button type="button" key={id} onClick={() => navigate(pathFor(id))}><Icon size={22} /><span>{shortTitle}</span></button>
+        ))}
+      </div>
+
+      <section className="intro section-shell">
+        <div className="intro-grid">
+          <div className="intro-left">
+            <span className="eyebrow">About our company</span>
+            <h2>Exceptional Groundwork<br />for Every Property</h2>
+            <img src="/forestry.jpg" alt="Worker clearing brush on a wooded slope" loading="lazy" />
+          </div>
+          <div className="intro-right">
+            <img src="/hero-excavator.jpg" alt="Excavator working on a site" loading="lazy" />
+            <p>From land clearing and excavation to fencing, gates and forestry services, StevenConstruction brings practical property work together under one roof.</p>
+            <ul className="check-list">
+              <li><Check size={13} /> Land clearing &amp; grading</li>
+              <li><Check size={13} /> Excavation work</li>
+              <li><Check size={13} /> Fencing &amp; gates</li>
+              <li><Check size={13} /> Forestry service</li>
+            </ul>
+            <div className="button-row">
+              <PillButton onClick={() => navigate('/about')}>Discover more</PillButton>
+              <a className="button button-outline" href="tel:+18176820520"><Phone size={13} /> 817-682-0520</a>
+            </div>
+          </div>
+        </div>
+        <div className="stats">
+          <div><strong>6</strong><p>Property services offered by one local team.</p></div>
+          <div><strong>3</strong><p>Simple steps from first call to estimate.</p></div>
+          <div><strong>Free</strong><p>Estimate requests for your next project.</p></div>
+        </div>
       </section>
 
-      <section className="services-section section-shell" id="services">
-        <div className="section-topline"><div><span className="eyebrow">The work we do</span><h2>Built for the<br /><em>land ahead.</em></h2></div><span className="section-index">SERVICES / 06</span></div>
-        <div className="service-grid">{services.map((service) => <ServiceCard key={service.id} service={service} navigate={navigate} />)}</div>
+      <section className="sand-band" id="services">
+        <div className="section-shell">
+          <div className="center-heading"><span className="eyebrow">Our services</span><h2>Professional Land Work<br />Designed Around Your Property</h2></div>
+          <div className="service-grid">
+            {services.slice(0, 4).map((service) => {
+              const Icon = service.icon;
+              return (
+                <button className="service-card" type="button" key={service.id} onClick={() => navigate(pathFor(service.id))}>
+                  <Icon size={22} />
+                  <h3>{service.title}</h3>
+                  <img src={service.image} alt={`${service.title} service`} loading="lazy" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      <section className="feature-band section-shell">
-        <div className="feature-image" style={{ backgroundImage: "url('/wooded-property.jpg')" }}><span className="image-caption">Property care / Johnson County</span></div>
-        <div className="feature-content"><span className="section-number">02 / 06</span><h2>Good work<br />starts <em>below.</em></h2><p>Every project begins with understanding the property, the access, and the outcome you want. We keep the process direct, the communication clear, and the work focused.</p><button className="button button-dark" type="button" onClick={() => navigate('/land-services')}>Explore land services <ArrowUpRight size={16} /></button></div>
+      <section className="quotes">
+        <span className="section-watermark" aria-hidden="true">our services</span>
+        <div className="quotes-grid section-shell">
+          {[quoteList.slice(0, 4), quoteList.slice(4)].map((column, index) => (
+            <ul className={`quote-list quote-list-${index}`} key={column[0].title}>
+              {column.map((item) => (
+                <li key={item.title}><button type="button" onClick={() => navigate('/contact')}><span><strong>{item.title}</strong><small>{item.copy}</small></span><em>Free quote</em></button></li>
+              ))}
+            </ul>
+          ))}
+          <div className="quotes-image"><img src="/land-clearing.jpg" alt="Aerial view of an excavator preparing land" loading="lazy" /></div>
+        </div>
+      </section>
+
+      <section className="work section-shell">
+        <div className="section-topline">
+          <div><span className="eyebrow">What we take on</span><h2>Expert Property Services<br />for Land of All Kinds</h2></div>
+          <PillButton onClick={() => navigate('/forestry-gallery')}>View gallery</PillButton>
+        </div>
+        <div className="work-grid">
+          {work.map((item) => (
+            <figure key={item.title}>
+              <img src={item.image} alt={item.title} loading="lazy" />
+              <figcaption><span>{item.tag}</span><strong>{item.title}</strong></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="gallery-note">Photography shown is representative imagery and is not presented as verified StevenConstruction project work.</p>
+      </section>
+
+      <section className="capsule">
+        <div className="capsule-grid section-shell">
+          {promises.map(({ icon: Icon, title, copy }) => (
+            <article key={title}><h3><Icon size={16} /> {title}</h3><p>{copy}</p></article>
+          ))}
+        </div>
+        <span className="section-watermark" aria-hidden="true">let's build</span>
+        <img className="capsule-image" src="/excavation.jpg" alt="Bulldozer moving earth" loading="lazy" />
       </section>
 
       <ProcessSection navigate={navigate} />
       <FaqSection items={faqs} />
       <CtaBanner navigate={navigate} />
     </>
-  );
-}
-
-function ServiceCard({ service, navigate }: { service: Service; navigate: (path: string) => void }) {
-  const Icon = service.icon;
-  const detailPath = service.id === 'fencing' || service.id === 'gates' ? '/fencing-gates' : service.id === 'forestry' ? '/forestry-gallery' : '/land-services';
-  return (
-    <article className="service-card">
-      <div className="service-image"><img src={service.image} alt={`${service.title} service`} loading="lazy" /><span className="service-number">{service.number}</span><span className="service-icon"><Icon size={21} /></span></div>
-      <div className="service-card-body"><h3>{service.title}</h3><p>{service.description}</p><button className="text-link" type="button" onClick={() => navigate(detailPath)}>Learn more <ArrowUpRight size={15} /></button></div>
-    </article>
   );
 }
 
@@ -410,7 +521,7 @@ function PrivacyPage() {
 }
 
 function Footer({ navigate }: { navigate: (path: string) => void }) {
-  return <footer className="site-footer section-shell"><div className="footer-main"><div className="footer-brand"><button className="brand footer-logo" type="button" onClick={() => navigate('/')}><span className="brand-symbol"><img src="/stevens-constructions-logo.jpeg" alt="" /></span><span className="brand-text"><strong>STEVEN</strong><small>CONSTRUCTIONS</small></span></button><p>Groundwork for better properties.<br />Joshua, Texas and surrounding areas.</p></div><div className="footer-links"><div><span className="footer-label">Explore</span><button type="button" onClick={() => navigate('/about')}>About</button><button type="button" onClick={() => navigate('/land-services')}>Land Services</button><button type="button" onClick={() => navigate('/fencing-gates')}>Fencing & Gates</button></div><div><span className="footer-label">Connect</span><a href="tel:+18176820520">817-682-0520</a><a href="mailto:fencingbystevens@gmail.com">Email StevenConstruction</a><a href="https://www.facebook.com/share/19i6vfHLM6/" target="_blank" rel="noreferrer">Facebook <MoveUpRight size={13} /></a></div></div></div><div className="footer-bottom"><span>© 2026 StevenConstructions. All Rights Reserved.</span><button type="button" onClick={() => navigate('/privacy')}>Privacy Policy</button><a href="https://vizentrasolutions.com/" target="_blank" rel="noopener noreferrer">Made By Vizentra Solutions <MoveUpRight size={12} /></a></div></footer>;
+  return <footer className="site-footer"><div className="section-shell"><div className="footer-main"><div className="footer-brand"><button className="brand footer-logo" type="button" onClick={() => navigate('/')}><span className="brand-symbol"><img src="/stevens-constructions-logo.jpeg" alt="" /></span><span className="brand-text"><strong>STEVENS</strong><small>CONSTRUCTIONS</small></span></button><p>Groundwork for better properties.<br />Joshua, Texas and surrounding areas.</p></div><div className="footer-links"><div><span className="footer-label">Explore</span><button type="button" onClick={() => navigate('/about')}>About</button><button type="button" onClick={() => navigate('/land-services')}>Land Services</button><button type="button" onClick={() => navigate('/fencing-gates')}>Fencing & Gates</button></div><div><span className="footer-label">Connect</span><a href="tel:+18176820520">817-682-0520</a><a href="mailto:fencingbystevens@gmail.com">Email StevenConstruction</a><a href="https://www.facebook.com/share/19i6vfHLM6/" target="_blank" rel="noreferrer">Facebook <MoveUpRight size={13} /></a></div></div></div><div className="footer-bottom"><span>© 2026 StevenConstructions. All Rights Reserved.</span><button type="button" onClick={() => navigate('/privacy')}>Privacy Policy</button><a href="https://vizentrasolutions.com/" target="_blank" rel="noopener noreferrer">Made By Vizentra Solutions <MoveUpRight size={12} /></a></div></div></footer>;
 }
 
 export default App;
